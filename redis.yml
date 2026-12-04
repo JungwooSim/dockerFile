@@ -1,10 +1,12 @@
-version: '3.1'
-# Use root/example as user/password credentials
 services:
   redis:
-    image: redis
-    restart: always
+    image: redis:7-alpine
+    restart: unless-stopped
     container_name: "my_redis"
-    network_mode: my-local-network
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"   # 비밀번호가 없으므로 내 맥에서만 접속 허용
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
