@@ -1,7 +1,7 @@
 services:
   kafka:
-    image: apache/kafka:3.9.0
-    container_name: kafka
+    image: apache/kafka:4.4.0
+    container_name: my_kafka
     ports:
       - "9092:9092"   # 호스트(로컬 앱)에서 접속용
     environment:
@@ -42,7 +42,7 @@ services:
 
   kafka-ui:
     image: ghcr.io/kafbat/kafka-ui:latest
-    container_name: kafka-ui
+    container_name: my_kafka_ui
     ports:
       - "8090:8080"   # http://localhost:8090
     environment:
