@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: my_postgres
+    restart: always
+    ports:
+      - "5432:5432"   # 호스트(로컬 앱)에서 접속용
+    environment:
+      POSTGRES_USER: big
+      POSTGRES_PASSWORD: big
+      POSTGRES_DB: big_db
+      TZ: "Asia/Seoul"
+      PGTZ: "Asia/Seoul"
+      # 한글 정렬/인코딩 설정
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # 최초 실행 시 이 폴더의 *.sql, *.sh 파일이 자동 실행됨 (필요하면 주석 해제)
+      # - ~/docker-file-share/postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U big -d big_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres-data:
+
+# 실행 : docker compose -f postgres.yaml up -d
+# 접속 : docker exec -it my_postgres psql -U big -d big_db
