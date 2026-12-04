@@ -1,46 +1,47 @@
-version: '3.8'
-
 services:
   kafka:
-      image: apache/kafka:3.9.0
-      container_name: kafka
-      ports:
-        - "9092:9092"   # 호스트(로컬 앱)에서 접속용
-      environment:
-        # KRaft 설정 (단일 노드: broker + controller 겸용)
-        KAFKA_NODE_ID: 1
-        KAFKA_PROCESS_ROLES: broker,controller
-        KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
-  
-        # 리스너 구성
-        # - PLAINTEXT      : 컨테이너 내부 통신용 (kafka-ui 등)
-        # - CONTROLLER     : KRaft 컨트롤러 통신용
-        # - EXTERNAL       : 호스트(localhost)에서 접속용
-        KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:29093,EXTERNAL://:9092
-        KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092
-        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
-        KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-        KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-  
-        # 단일 브로커용 설정
-        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-        KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-  
-        # 개발 편의: 토픽 자동 생성 허용
-        KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      volumes:
-        - kafka-data:/var/lib/kafka/data
-      healthcheck:
-        test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
-        interval: 10s
-        timeout: 10s
-        retries: 5
-        start_period: 15s
+    image: apache/kafka:3.9.0
+    container_name: kafka
+    ports:
+      - "9092:9092"   # 호스트(로컬 앱)에서 접속용
+    environment:
+      # KRaft 설정 (단일 노드: broker + controller 겸용)
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+
+      # 리스너 구성
+      # - PLAINTEXT      : 컨테이너 내부 통신용 (kafka-ui 등)
+      # - CONTROLLER     : KRaft 컨트롤러 통신용
+      # - EXTERNAL       : 호스트(localhost)에서 접속용
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:29093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      # 데이터 저장 경로 (아래 kafka-data 볼륨과 같은 경로여야 데이터가 유지됨)
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      # 단일 브로커용 설정
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+      # 개발 편의: 토픽 자동 생성 허용
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
 
   kafka-ui:
-    image: provectuslabs/kafka-ui:latest
+    image: ghcr.io/kafbat/kafka-ui:latest
     container_name: kafka-ui
     ports:
       - "8090:8080"   # http://localhost:8090
@@ -51,5 +52,6 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+
 volumes:
   kafka-data:
